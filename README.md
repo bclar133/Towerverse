@@ -1,4 +1,4 @@
-# Towerverse
+# Tower Invincible
 A buildless canvas tower defence game. Open `dist/index.html` through any static web server.
 
 ## Play
