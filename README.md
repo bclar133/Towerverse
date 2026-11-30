@@ -36,3 +36,5 @@ The desert gates cross the road in isometric view: each has a far-bank pillar, a
 Gun, Grenade, Mud, Laser, Flak, Flame, Poison and Rocket towers use separate rotating weapon heads on stationary bases, smooth aiming in all directions, firing recoil and barrel-aligned ammunition. Arrow Brigade and Electricity Zapper stay fixed. Gun heads use silver/grey steel; Mud heads retain bronze/brown tanks and hoses.
 
 Planet 9 has been redesigned: two entries merge into a 2,700-unit shared snaking road with two hairpins before the reactor at the lower-right. Build pads are restricted to clear platforms between lanes and near bends, within weapon range of the road. The reactor, portals and perimeter machinery are excluded.
+
+Planet 9 has a humanoid-only top-right entrance: Aliens, Armoured Aliens, Cyclops, Ward Wizards and Executives take the shorter flank. Vehicles, spiders and aircraft enter from the left. APC passengers inherit their carrier’s route.
