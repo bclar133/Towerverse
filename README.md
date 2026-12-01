@@ -58,3 +58,5 @@ Reset level in the mission header opens a paused confirmation. Confirming restar
 Planet 7’s entrance uses a hand-aligned horizontal segment from the portal to the first bend. Its navigation generation override prevents the previous upward scenery detour from returning.
 
 Planet 8 tuning: replace 40% of non-essential advanced units with basic Aliens (other later planets use 20%), reduce enemy health by 15%, space light arrivals 1.05 seconds apart and leave 3.25 seconds after a heavy arrives. Wave counts, rewards, mandatory introductions, bosses and starting cash are preserved.
+
+Planet 8 further easing supersedes its earlier settings: $650 starting cash; 20% fewer units; 70% of non-essential advanced selections replaced by basic Aliens; ground health scaled to 60% and aircraft to 50% of the original baseline. Light arrivals are 1.25 seconds apart, heavy lead-ins and post-heavy cooldown are five seconds. Optional heavies are capped at one per wave, with scheduled introductions retained; aircraft are capped at two per wave before wave 9 and three thereafter. Other planets are unchanged.
