@@ -35,7 +35,7 @@ The first wave starts after 20 seconds, and cleared waves allow 8 seconds of pre
 
 Ground enemies follow illustrated roads; aircraft fly directly from their assigned entrance to the base. Planet 9 routes humanoids through the shorter top-right flank and vehicles, spiders and aircraft through the left entrance. APC passengers and Spiderlings inherit their parent’s route. Ground units pass under the Figure Eight bridge and Shifting Sands arches.
 
-Broodmothers hatch two Spiderlings after 6 seconds and every 8 seconds for three broods, with at most six live Spiderlings globally. APCs deploy two Aliens after 6 seconds and another pair after 8 seconds, with at most six live passengers globally. Late waves contain at most two heavy enemies including the boss, with one heavy active at a time and a three-second gap after its defeat or escape.
+Broodmothers hatch four Spiderlings after 3 seconds and every 4 seconds for up to five broods (20 young per mother), with at most 12 live Spiderlings globally. Once there is room for another full brood, the mother resumes hatching. APCs deploy two Aliens after 6 seconds and another pair after 8 seconds, with at most six live passengers globally. Late waves contain at most two heavy enemies including the boss, with one heavy active at a time and a three-second gap after its defeat or escape.
 
 Stars: three at full base health, two at 10–19, one at 1–9. Winning unlocks the next planet. Progress is browser-local; mid-mission state is not saved.
 
