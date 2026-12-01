@@ -43,3 +43,6 @@ Stars: three at full base health, two at 10–19, one at 1–9. Winning unlocks 
 `node verify.cjs` checks all ten routes and wave traversal with ample test defences, placement restrictions, unlock guards, upgrade gates and prices, pause preservation, ammunition, bounties, stars, offspring, turret aiming and failure.
 
 `node budget-check.cjs` completes Planet 1 using actual starting funds, kill income, available towers and legal upgrade timing. This is a reproducible opening-economy check, not a substitute for player difficulty feedback.
+
+## Enemy almanac and animation
+The main menu’s Enemy almanac lists all 21 main enemies plus summoned Spiderlings, with category filters, search, artwork, base stats, resistances, vulnerabilities and counter towers. Health scaling and first planet/wave are labelled. Browsing does not unlock or mark enemies encountered. Cyclops previews animate, and its eight-frame walk during missions advances with travel distance, preserving pauses and slow timing. Twin Rivers has up to six additional inner-island pads at 80-unit minimum spacing; other pad limits remain unchanged.
