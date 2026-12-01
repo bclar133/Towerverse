@@ -24,7 +24,7 @@ t.seenEnemies.clear();t.start(0);g=t.g;g.wave=1;t.spawn('grunt');assert.equal(g.
 // A successful build disarms placement; another ground click cannot buy a duplicate.
 t.start(0);g=t.g;g.decor=[];let buildSites=g.buildSites;t.act(buildSites[0]);assert.equal(g.tool,null);assert.equal(g.selected,null);const balance=g.cash,nextSite=buildSites.find(p=>t.valid(p));t.act(nextSite);assert.equal(g.towers.length,1);assert.equal(g.cash,balance);g.tool=0;t.act(nextSite);assert.equal(g.towers.length,2);assert.equal(g.tool,null);
 // UFOs keep one level sprite and a fixed altitude across animation times.
-const art=sandbox.window.Art,flightCalls=[];art.rosterFrames={air:Array.from({length:7},(_,i)=>({image:'air'+i,x:0,y:0,w:100,h:60}))};art.frames=Array.from({length:10},(_,i)=>({image:i,x:0,y:0,w:100,h:60}));const flightContext={save(){},restore(){},translate(...args){flightCalls.push(['translate',...args]);},beginPath(){},ellipse(){},fill(){},scale(){},drawImage(...args){flightCalls.push(['image',...args]);}};art.enemy(flightContext,{kind:'air',x:100,y:100,d:0,angle:0},0);const firstFlight=JSON.stringify(flightCalls);flightCalls.length=0;art.enemy(flightContext,{kind:'air',x:100,y:100,d:200,angle:0},50);assert.equal(JSON.stringify(flightCalls),firstFlight);
+const art=sandbox.window.Art,renderEnemy=art.enemy,flightCalls=[];art.rosterFrames={air:Array.from({length:7},(_,i)=>({image:'air'+i,x:0,y:0,w:100,h:60}))};art.frames=Array.from({length:10},(_,i)=>({image:i,x:0,y:0,w:100,h:60}));const flightContext={save(){},restore(){},translate(...args){flightCalls.push(['translate',...args]);},beginPath(){},ellipse(){},fill(){},scale(){},drawImage(...args){flightCalls.push(['image',...args]);}};art.enemy(flightContext,{kind:'air',x:100,y:100,d:0,angle:0},0);const firstFlight=JSON.stringify(flightCalls);flightCalls.length=0;art.enemy(flightContext,{kind:'air',x:100,y:100,d:200,angle:0},50);assert.equal(JSON.stringify(flightCalls),firstFlight);
 // The full roster is reachable and introduced gradually, with seven units in each category.
 assert.equal(Object.keys(t.enemyCatalog).length,21);for(const group of ['ground','vehicle','air'])assert.equal(Object.values(t.enemyCatalog).filter(e=>e.group===group).length,7);const scheduled=new Set();for(let planet=1;planet<=10;planet++)for(let wave=1;wave<=10;wave++){const enemies=t.waveRoster(planet,wave);for(const id of enemies){scheduled.add(id);assert(t.enemyCatalog[id].planet<=planet,'Enemy appeared before its planet unlock');if(planet<3)assert.notEqual(t.enemyCatalog[id].group,'air');}}assert.equal(scheduled.size,21,'All designed enemies must actually appear');
 // Physical ammunition starts at the firing tower and cannot damage an enemy before arrival.
@@ -159,3 +159,25 @@ for(const type of [3,9])for(const level of [1,2,3]){
  assert(t.weaponStats(type,level).includes(interval.toFixed(2)+'s'));assert(t.towerAlmanacDetail(type,level).includes(interval.toFixed(2)+'s'));
 }
 console.log('Laser and Rocket fire faster at every Mk; rockets travel at 580 units/s; almanac timings match.');
+
+// Six-frame leg cycles follow distance, while wheels and engine effects use their own axes.
+art.ready=false;markSeen();const savedMotion=art.motionFrames;
+art.motionFrames=Object.fromEntries(['armour','spider','skitter'].map(kind=>[kind,Array.from({length:6},(_,i)=>({image:kind+i,x:0,y:0,w:100,h:100}))]));
+for(const kind of ['armour','broodmother','runner','spiderling']){
+ const images=[],ctx=new Proxy({drawImage:(...args)=>images.push(args[0])},{get:(o,p)=>o[p]||(()=>{})}),stride=['runner','spiderling'].includes(kind)?4:5;
+ for(let i=0;i<6;i++)renderEnemy(ctx,{kind,x:200,y:200,d:i*stride,size:50,angle:0},0);
+ assert.equal(new Set(images).size,6,kind+' must use six distinct leg poses');images.length=0;
+ renderEnemy(ctx,{kind,x:200,y:200,d:stride*2,size:50,angle:0},0);renderEnemy(ctx,{kind,x:200,y:200,d:stride*2,size:50,angle:0},100);assert.equal(images[0],images[1],'Elapsed time cannot move grounded feet');
+}
+art.rosterFrames.vehicle=Array.from({length:7},(_,i)=>({image:'vehicle'+i,x:0,y:0,w:140,h:100}));
+for(const kind of ['rollerball','leviathan','sovereign']){
+ const rotations=[],ctx=new Proxy({rotate:a=>rotations.push(a),createLinearGradient:()=>({addColorStop(){}})},{get:(o,p)=>o[p]||(()=>{})});
+ renderEnemy(ctx,{kind,x:500,y:300,d:60,size:80,angle:0,flying:kind==='sovereign'},2);
+ assert(rotations.some(a=>Math.abs(a)>0),kind+' has independent rotating parts');
+}
+for(const kind of ['armour','broodmother','spiderling','runner','rollerball','leviathan','sovereign']){
+ t.start(9);g=t.g;g.wave=9;g.running=true;let e;if(kind==='spiderling'){t.spawn('broodmother');t.hatchSpiders(3.1);e=g.enemies.find(e=>e.kind==='spiderling');g.enemies=[e];}else{t.spawn(kind);e=g.enemies[0];}g.paused=true;const before=JSON.stringify(art.motionState(e,g.time));t.tick(3);assert.equal(JSON.stringify(art.motionState(e,g.time)),before,'Pause freezes '+kind);
+ g.paused=false;t.tick(.1);assert.notEqual(JSON.stringify(art.motionState(e,g.time)),before,'Movement animates '+kind);
+}
+t.start(9);g=t.g;g.wave=9;g.running=true;t.spawn('armour');const slowed=g.enemies[0];slowed.slow=2;t.tick(.5);assert.equal(slowed.d,slowed.speed*.25);assert.equal(art.motionState(slowed,g.time).frame,Math.floor(slowed.d/5)%6);
+art.motionFrames=savedMotion;console.log('Enemy cycles, side rolling, boss components, pauses, Mud timing and existing Cyclops animation verified.');
