@@ -12,7 +12,7 @@ Ten planets, ten waves each, and 21 enemy types. Start with Gun and Grenade. Rea
 | Arrow Brigade | Planet 1, wave 3 | Fast fire against swarms |
 | Mud | Planet 1, wave 4 | Slow Skitters |
 | Laser | Planet 1, wave 5 | Long-range armour piercing |
-| Flak | Planet 3, wave 6 | First UFOs |
+| Flak | Planet 3, wave 5 | Prepare for the first UFOs |
 | Flame | Planet 4, wave 9 | Fire-vulnerable Broodmothers and Spiderlings |
 | Rocket | Planet 5, wave 7 | Explosive APC counter |
 | Poison | Planet 6, wave 8 | Bypass Ward Wizard protection |
@@ -46,3 +46,5 @@ Stars: three at full base health, two at 10–19, one at 1–9. Winning unlocks 
 
 ## Enemy almanac and animation
 The main menu’s Enemy almanac lists all 21 main enemies plus summoned Spiderlings, with category filters, search, artwork, base stats, resistances, vulnerabilities and counter towers. Health scaling and first planet/wave are labelled. Browsing does not unlock or mark enemies encountered. Cyclops previews animate, and its eight-frame walk during missions advances with travel distance, preserving pauses and slow timing. Twin Rivers has up to six additional inner-island pads at 80-unit minimum spacing; other pad limits remain unchanged.
+
+Planet 3 easing: 15% fewer enemies, 18% lower enemy health, advanced share capped at 40%, 1.05-second light-unit spacing, and at most 2/3/4 aircraft in waves 6–7/8–9/10. Flak unlocks on wave 5, one wave before aircraft. `node planet3-budget-check.cjs` checks a legal mixed defence using actual starting funds and kill income.
