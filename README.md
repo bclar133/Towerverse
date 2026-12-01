@@ -54,3 +54,5 @@ Manual early calls (button, Space or Enter) after wave 1 pay $2 per second of sk
 Planets 5–10 replace approximately 20% of non-essential advanced enemies with basic Aliens. First-time enemy introductions and final bosses retain their scheduled slots; wave counts, health scaling, opening basic-only waves and earlier planets are unchanged.
 
 Reset level in the mission header opens a paused confirmation. Confirming restarts the current planet with its original cash, full base health, empty defences and the initial preparation timer; cancelling restores the previous pause state. Saved stars are retained. Unlocked towers darken and cannot be selected when their price exceeds current funds, including via keyboard; their price remains visible and their tooltip shows the shortfall. They return to normal as soon as enough dollars are earned.
+
+Planet 7’s entrance uses a hand-aligned horizontal segment from the portal to the first bend. Its navigation generation override prevents the previous upward scenery detour from returning.

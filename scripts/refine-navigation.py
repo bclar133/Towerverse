@@ -95,3 +95,9 @@ p.write_text(json.dumps(routes,separators=(',',':')))
 # Humanoid flank enters from the top right.
 routes[8][1]=[dict(x=812,y=22),dict(x=812,y=90),dict(x=812,y=120)]+routes[8][0][2:]
 p.write_text(json.dumps(routes,separators=(',',':')))
+
+# Overgrown Station portal: straight rightward exit, without colour-sampling detours into scenery.
+r=routes[6][0]
+join=next(i for i,q in enumerate(r) if q['x']>158.32)
+routes[6][0]=[dict(x=32.06,y=261.21),dict(x=158.32,y=261.21)]+r[join:]
+p.write_text(json.dumps(routes,separators=(',',':')))
