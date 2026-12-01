@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 class El{constructor(){this.value='';this.selectors=new Map();this.dataset={};this.style={};this.classList={toggle(){}};this.children=[];}set innerHTML(v){this.html=v;}get innerHTML(){return this.html||'';}append(e){this.children.push(e);}setAttribute(){}remove(){}focus(){}querySelector(s){if(!this.selectors.has(s))this.selectors.set(s,new El());return this.selectors.get(s);}querySelectorAll(){return [];}getContext(){return new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,p)=>o[p]||(()=>{})});}}
 const els=new Map();const doc={querySelector:s=>{if(s==='.overlay')return null;if(!els.has(s))els.set(s,new El());return els.get(s);},querySelectorAll:()=>[],createElement:()=>new El(),body:new El(),addEventListener(){},activeElement:{tagName:'BODY'}};
-const sandbox={document:doc,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout(){},console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('dist/art.js','utf8'),sandbox);sandbox.window.Art.navigation=JSON.parse(fs.readFileSync('dist/assets/navigation.json','utf8'));sandbox.window.Art.load=()=>({then:()=>({catch(){}})});vm.runInContext(fs.readFileSync('dist/game.js','utf8')+'\nthis.test={towerAffordable,requestLevelReset,earlyWaveBonus,menu,showAlmanac,almanacRoster,insidePolygon,towerUnlocked,selectTool,upgradeCost,upgradeWave,canUpgrade,weaponStats,damageMultiplier,enemyIntel,start,act,tick,launch,valid,sample,remaining,finish,drawIllustrated,deployAPCAliens,hatchSpiders,handleKey,terrainValid,reactorBuildable,createBuildSites,spawn,hurt,fireTower,advanceAmmunition,targetPoint,towerMuzzle,towerPivot,aimTower,types,routes,enemyCatalog,waveRoster,isHeavyEnemy,enemyWaveStages,enemyGuide,seenEnemies,introduce,nextIntro,get g(){return g},get progress(){return progress}}',sandbox);const t=sandbox.test;
+const sandbox={document:doc,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout(){},console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('dist/art.js','utf8'),sandbox);sandbox.window.Art.navigation=JSON.parse(fs.readFileSync('dist/assets/navigation.json','utf8'));sandbox.window.Art.load=()=>({then:()=>({catch(){}})});vm.runInContext(fs.readFileSync('dist/game.js','utf8')+'\nthis.test={artifactPieces,newlyRestoredPieces,campaignComplete,showArtifact,showTowerAlmanac,towerTargetGroup,towerAlmanacDetail,drawArtifact,towerMilestones,towerAffordable,requestLevelReset,earlyWaveBonus,menu,showAlmanac,almanacRoster,insidePolygon,towerUnlocked,selectTool,upgradeCost,upgradeWave,canUpgrade,weaponStats,damageMultiplier,enemyIntel,start,act,tick,launch,valid,sample,remaining,finish,drawIllustrated,deployAPCAliens,hatchSpiders,handleKey,terrainValid,reactorBuildable,createBuildSites,spawn,hurt,fireTower,advanceAmmunition,targetPoint,towerMuzzle,towerPivot,aimTower,types,routes,enemyCatalog,waveRoster,isHeavyEnemy,enemyWaveStages,enemyGuide,seenEnemies,introduce,nextIntro,get g(){return g},get progress(){return progress}}',sandbox);const t=sandbox.test;
 const markSeen=()=>{for(const id of [...Object.keys(t.enemyCatalog),'spiderling'])t.seenEnemies.add(id);};markSeen();
 for(let i=0;i<10;i++){t.start(i);const g=t.g;assert.equal(g.cash,i===9?1500:i===7?650:300+i*25);assert.equal(g.hp,20);assert.equal(g.total,10);assert(g.routes.every(r=>r.length>=2));assert(!t.valid(g.routes[0][1]),'Path must be blocked');let sites=g.buildSites;assert(sites.length>=10,`Build sites level ${i}`);t.act(sites[0]);assert.equal(g.cash,i===9?1400:i===7?550:200+i*25);assert.equal(g.towers.length,1);assert(!t.valid(sites[0]));t.launch();for(let k=0;k<200;k++)t.tick(.05);assert(g.wave===1&&g.enemies.length>0);assert(g.enemies.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)));}
 // Purchase, kill rewards, upgrades, sell, star progression, and failure.
@@ -116,3 +116,29 @@ for(let type=0;type<t.types.length;type++)for(const level of [1,2]){
  g.cash=cost-1;assert(!t.canUpgrade(tower));g.cash=cost;t.act(tower);assert(t.canUpgrade(tower));els.get('#upgrade').onclick();assert.equal(tower.level,level+1);assert.equal(g.cash,0);assert.equal(tower.spent,t.types[type].cost+cost);
 }
 console.log('Mud slows all aircraft classes; all ten towers use reduced upgrade prices.');
+
+// Permanent fragments follow per-planet best stars; losses and repeat wins cannot duplicate them.
+art.ready=false;
+assert.equal(t.artifactPieces(Array(10).fill(0)).length,0);
+assert.equal(t.artifactPieces(Array(10).fill(3)).length,30);
+assert.equal(new Set(t.artifactPieces(Array(10).fill(3))).size,30);
+assert.equal(JSON.stringify(t.artifactPieces([1,0,2])),JSON.stringify([0,6,7]));
+assert.equal(JSON.stringify(t.newlyRestoredPieces([2,1],[3,1])),JSON.stringify([2]));
+assert.equal(t.newlyRestoredPieces([3,2],[3,2]).length,0);
+assert.equal(t.newlyRestoredPieces([3,2],[1,1]).length,0);
+for(let i=0;i<10;i++)t.progress[i]=i===0?2:3;
+t.start(0);g=t.g;g.hp=20;t.finish(true);assert.equal(t.g,null);assert(t.campaignComplete());assert(els.get('#app').innerHTML.includes('Campaign complete'));assert(els.get('#app').innerHTML.includes('30 of 30 fragments'));
+t.menu();assert(els.get('#app').innerHTML.includes('Tower almanac'));assert(els.get('#app').innerHTML.includes('Artifact · 30 / 30'));
+t.start(0);g=t.g;g.hp=20;t.finish(true);assert.equal(t.newlyRestoredPieces(Array(10).fill(3),t.progress).length,0);assert.equal(t.g,g,'Repeat wins do not force the ending again');
+t.progress[0]=1;t.start(0);g=t.g;g.hp=0;t.finish(false);assert.equal(t.progress[0],1);assert(!t.campaignComplete());t.showArtifact();assert(els.get('#app').innerHTML.includes('28 of 30 fragments'));assert(!els.get('#app').innerHTML.includes('Campaign complete'));
+// Every tower and Mk level uses the live combat data, unlock milestone and reduced upgrade prices.
+for(let type=0;type<10;type++)for(let mk=1;mk<=3;mk++){const html=t.towerAlmanacDetail(type,mk);assert(html.includes(t.types[type].name));assert(html.includes(t.weaponStats(type,mk)));assert(html.includes('$'+t.upgradeCost({type,level:1})));assert(html.includes('$'+t.upgradeCost({type,level:2})));const m=t.towerMilestones[type];assert(html.includes(m.wave===0?'Available from the start':`Planet ${m.planet}, wave ${m.wave}`));}
+assert.equal(t.towerTargetGroup(2),'both');assert.equal(t.towerTargetGroup(4),'air');assert.equal(t.towerTargetGroup(0),'ground');
+t.showTowerAlmanac();assert(els.get('#app').innerHTML.includes('Tower almanac'));assert(els.get('#app').innerHTML.includes('Search towers'));assert.equal(t.g,null);
+// Existing saved stars restore fragments immediately; an old 30-star save receives the ending once.
+const base=fs.readFileSync('verify.cjs','utf8').split('const markSeen=')[0];
+for(const records of [Array(10).fill(1),Array(10).fill(3)]){
+ const code=base.replace('localStorage:{getItem:()=>null,setItem(){}}','localStorage:{getItem:key=>key===\'planetCampaign.v1\'?JSON.stringify('+JSON.stringify(records)+'):null,setItem(){}}');
+ new Function('require',code+`t.menu();assert.equal(t.artifactPieces().length,${records.reduce((a,b)=>a+b,0)});${records[0]===3?"assert(els.get('#app').innerHTML.includes('Campaign complete'));t.menu();assert(els.get('#app').innerHTML.includes('Select a planet'));":"assert(els.get('#app').innerHTML.includes('Artifact · 10 / 30'));"}`)(require);
+}
+console.log('Astrolabe: 0/partial/30 stars, save migration, repeat wins, ending, and all 30 tower stat views verified.');
