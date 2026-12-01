@@ -61,7 +61,7 @@ for(const kind of Object.keys(t.enemyCatalog))for(const count of [0,1]){t.start(
 for(let i=0;i<10;i++)t.progress[i]=0;
 t.start(0);g=t.g;assert.deepEqual(Array.from({length:10},(_,i)=>t.towerUnlocked(i)),[true,true,false,false,false,false,false,false,false,false]);t.selectTool(9);assert.equal(g.tool,0);g.cash=10000;g.tool=9;t.act(g.buildSites[0]);assert.equal(g.towers.length,0);g.wave=3;assert(t.towerUnlocked(6));g.wave=4;assert(t.towerUnlocked(2));g.wave=5;assert(t.towerUnlocked(3));assert(!t.towerUnlocked(4));t.start(2);g=t.g;g.wave=4;assert(!t.towerUnlocked(4));g.wave=5;assert(t.towerUnlocked(4));t.start(3);g=t.g;g.wave=9;assert(t.towerUnlocked(5));t.start(9);assert(Array.from({length:10},(_,i)=>t.towerUnlocked(i)).every(Boolean));
 t.start(0);g=t.g;const upgradeTower={type:0,level:1};g.cash=10000;assert.equal(t.upgradeCost(upgradeTower),100);assert(!t.canUpgrade(upgradeTower));g.wave=1;assert(!t.canUpgrade(upgradeTower));g.wave=2;assert(t.canUpgrade(upgradeTower));upgradeTower.level=2;assert.equal(t.upgradeCost(upgradeTower),175);assert(!t.canUpgrade(upgradeTower));g.wave=4;assert(!t.canUpgrade(upgradeTower));g.wave=5;assert(t.canUpgrade(upgradeTower));upgradeTower.level=3;assert(!t.canUpgrade(upgradeTower));
-assert(t.types[3].range>t.types[1].range*2);assert(t.types[3].rate>t.types[0].rate*3);assert.equal(t.damageMultiplier('broodmother',5),1.6);assert.equal(t.damageMultiplier('tank',5),.5);assert.equal(t.damageMultiplier('wizard',7),.6);assert.equal(t.damageMultiplier('hoverbike',7),1.3);
+assert(t.types[3].range>t.types[1].range*2);assert(t.types[3].rate>t.types[0].rate*2);assert.equal(t.damageMultiplier('broodmother',5),1.6);assert.equal(t.damageMultiplier('tank',5),.5);assert.equal(t.damageMultiplier('wizard',7),.6);assert.equal(t.damageMultiplier('hoverbike',7),1.3);
 for(let i=0;i<10;i++){assert(t.weaponStats(i).includes('range radius'));assert(t.weaponStats(i).includes('between shots'));}
 t.seenEnemies.clear();t.start(0);g=t.g;g.wave=1;g.running=true;g.queue=['grunt'];t.tick(.1);assert(g.paused);assert(g.intro);const frozen=JSON.stringify({time:g.time,cash:g.cash,enemies:g.enemies,queue:g.queue});t.tick(10);assert.equal(JSON.stringify({time:g.time,cash:g.cash,enemies:g.enemies,queue:g.queue}),frozen);t.nextIntro();assert(!g.paused);g.paused=true;t.spawn('runner');assert(g.paused);t.nextIntro();assert(g.paused,'Introduction preserves an existing manual pause');markSeen();
 // Almanac exposes the full roster without unlocking campaign progression or requiring a running mission.
@@ -142,3 +142,14 @@ for(const records of [Array(10).fill(1),Array(10).fill(3)]){
  new Function('require',code+`t.menu();assert.equal(t.artifactPieces().length,${records.reduce((a,b)=>a+b,0)});${records[0]===3?"assert(els.get('#app').innerHTML.includes('Campaign complete'));t.menu();assert(els.get('#app').innerHTML.includes('Select a planet'));":"assert(els.get('#app').innerHTML.includes('Artifact · 10 / 30'));"}`)(require);
 }
 console.log('Astrolabe: 0/partial/30 stars, save migration, repeat wins, ending, and all 30 tower stat views verified.');
+
+// Both weapons fire faster at all three Mk levels, and live almanac values match combat timing.
+art.ready=false;markSeen();
+for(const type of [3,9])for(const level of [1,2,3]){
+ t.start(9);g=t.g;g.wave=6;g.running=true;g.queue=[];t.spawn('grunt');const e=g.enemies[0];e.route=[{x:500,y:300},{x:900,y:300}];Object.assign(e,{x:500,y:300,d:0,speed:0,hp:100000,max:100000});
+ const tower={x:400,y:300,type,level,cooldown:0,angle:0,spent:t.types[type].cost};g.towers=[tower];const fired=[],interval=t.types[type].rate/(1+(level-1)*.12),oldInterval=(type===3?2.8:3.2)/(1+(level-1)*.12);
+ for(let step=0;step<650;step++){const previous=tower.cooldown;t.tick(.01);if(tower.cooldown>previous){fired.push(step*.01);const shot=g.shots.at(-1);if(type===9){const distance=Math.hypot(shot.tx-shot.x,shot.ty-shot.y);assert(Math.abs(shot.duration-Math.max(.07,distance/580))<1e-8);assert(shot.duration<distance/380);}else assert(shot.impacted,'Laser still damages immediately');}}
+ assert(fired.length>=3);for(let i=1;i<fired.length;i++){const gap=fired[i]-fired[i-1];assert(gap>=interval-.001&&gap<=interval+.011);assert(gap<oldInterval);}
+ assert(t.weaponStats(type,level).includes(interval.toFixed(2)+'s'));assert(t.towerAlmanacDetail(type,level).includes(interval.toFixed(2)+'s'));
+}
+console.log('Laser and Rocket fire faster at every Mk; rockets travel at 580 units/s; almanac timings match.');
