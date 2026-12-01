@@ -56,3 +56,5 @@ Planets 5–10 replace approximately 20% of non-essential advanced enemies with 
 Reset level in the mission header opens a paused confirmation. Confirming restarts the current planet with its original cash, full base health, empty defences and the initial preparation timer; cancelling restores the previous pause state. Saved stars are retained. Unlocked towers darken and cannot be selected when their price exceeds current funds, including via keyboard; their price remains visible and their tooltip shows the shortfall. They return to normal as soon as enough dollars are earned.
 
 Planet 7’s entrance uses a hand-aligned horizontal segment from the portal to the first bend. Its navigation generation override prevents the previous upward scenery detour from returning.
+
+Planet 8 tuning: replace 40% of non-essential advanced units with basic Aliens (other later planets use 20%), reduce enemy health by 15%, space light arrivals 1.05 seconds apart and leave 3.25 seconds after a heavy arrives. Wave counts, rewards, mandatory introductions, bosses and starting cash are preserved.
