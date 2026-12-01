@@ -5,7 +5,7 @@ const sandbox={document:doc,window:{addEventListener(){}},localStorage:{getItem:
 const markSeen=()=>{for(const id of [...Object.keys(t.enemyCatalog),'spiderling'])t.seenEnemies.add(id);};markSeen();
 for(let i=0;i<10;i++){t.start(i);const g=t.g;assert.equal(g.cash,i===9?1500:i===7?650:300+i*25);assert.equal(g.hp,20);assert.equal(g.total,10);assert(g.routes.every(r=>r.length>=2));assert(!t.valid(g.routes[0][1]),'Path must be blocked');let sites=g.buildSites;assert(sites.length>=10,`Build sites level ${i}`);t.act(sites[0]);assert.equal(g.cash,i===9?1400:i===7?550:200+i*25);assert.equal(g.towers.length,1);assert(!t.valid(sites[0]));t.launch();for(let k=0;k<200;k++)t.tick(.05);assert(g.wave===1&&g.enemies.length>0);assert(g.enemies.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)));}
 // Purchase, kill rewards, upgrades, sell, star progression, and failure.
-t.start(0);let g=t.g;g.decor=[];let spot;spot=g.buildSites[0];t.act(spot);assert.equal(g.cash,200);const gun=g.towers[0];t.act(gun);els.get('#upgrade').onclick();assert.equal(gun.level,1);g.wave=4;els.get('#upgrade').onclick();assert.equal(gun.level,2);assert.equal(g.cash,25);els.get('#sell').onclick();assert.equal(g.towers.length,0);assert.equal(g.cash,217);
+t.start(0);let g=t.g;g.decor=[];let spot;spot=g.buildSites[0];t.act(spot);assert.equal(g.cash,200);const gun=g.towers[0];t.act(gun);els.get('#upgrade').onclick();assert.equal(gun.level,1);g.wave=4;els.get('#upgrade').onclick();assert.equal(gun.level,2);assert.equal(g.cash,100);els.get('#sell').onclick();assert.equal(g.towers.length,0);assert.equal(g.cash,240);
 t.start(0);g=t.g;g.decor=[];t.act(g.buildSites.reduce((a,b)=>Math.hypot(a.x-150,a.y-190)<Math.hypot(b.x-150,b.y-190)?a:b));t.launch();let before=g.cash;for(let k=0;k<1000&&!g.ended;k++)t.tick(.03);assert(g.kills>0);assert(g.cash>before);g.hp=20;t.finish(true);assert.equal(t.progress[0],3);t.start(1);t.g.hp=12;t.finish(true);assert.equal(t.progress[1],2);t.start(2);t.g.hp=2;t.finish(true);assert.equal(t.progress[2],1);t.start(3);t.g.hp=0;t.finish(false);assert.equal(t.progress[3],0);
 // Every planet can complete its full campaign with abundant defences; route and wave completion never stalls.
 for(let i=0;i<10;i++){t.start(i);g=t.g;g.decor=[];g.debris=[];g.cash=100000;for(const p of g.buildSites)if(t.valid(p)){g.towers.push({...p,type:g.towers.length%4===3?4:3,level:3,cooldown:0,angle:0,spent:0});}g.towers.push({x:240,y:190,type:4,level:3,cooldown:0,angle:0,spent:150},{x:520,y:340,type:4,level:3,cooldown:0,angle:0,spent:150},{x:800,y:480,type:4,level:3,cooldown:0,angle:0,spent:150});let steps=0;while(!g.ended&&steps<250000){if(!g.running)t.launch();t.tick(.1);steps++;}assert(g.ended,`Level ${i+1} stalled`);assert(g.hp>0,`Level ${i+1} completion`);console.log(`Planet ${i+1}: ${g.wave} waves completed, ${g.kills} kills, ${g.hp} health`);}
@@ -60,7 +60,7 @@ for(const kind of Object.keys(t.enemyCatalog))for(const count of [0,1]){t.start(
 // Unlock milestones, locked hotkeys and building guards are enforced without enough-money shortcuts.
 for(let i=0;i<10;i++)t.progress[i]=0;
 t.start(0);g=t.g;assert.deepEqual(Array.from({length:10},(_,i)=>t.towerUnlocked(i)),[true,true,false,false,false,false,false,false,false,false]);t.selectTool(9);assert.equal(g.tool,0);g.cash=10000;g.tool=9;t.act(g.buildSites[0]);assert.equal(g.towers.length,0);g.wave=3;assert(t.towerUnlocked(6));g.wave=4;assert(t.towerUnlocked(2));g.wave=5;assert(t.towerUnlocked(3));assert(!t.towerUnlocked(4));t.start(2);g=t.g;g.wave=4;assert(!t.towerUnlocked(4));g.wave=5;assert(t.towerUnlocked(4));t.start(3);g=t.g;g.wave=9;assert(t.towerUnlocked(5));t.start(9);assert(Array.from({length:10},(_,i)=>t.towerUnlocked(i)).every(Boolean));
-t.start(0);g=t.g;const upgradeTower={type:0,level:1};g.cash=10000;assert.equal(t.upgradeCost(upgradeTower),175);assert(!t.canUpgrade(upgradeTower));g.wave=1;assert(!t.canUpgrade(upgradeTower));g.wave=2;assert(t.canUpgrade(upgradeTower));upgradeTower.level=2;assert.equal(t.upgradeCost(upgradeTower),300);assert(!t.canUpgrade(upgradeTower));g.wave=4;assert(!t.canUpgrade(upgradeTower));g.wave=5;assert(t.canUpgrade(upgradeTower));upgradeTower.level=3;assert(!t.canUpgrade(upgradeTower));
+t.start(0);g=t.g;const upgradeTower={type:0,level:1};g.cash=10000;assert.equal(t.upgradeCost(upgradeTower),100);assert(!t.canUpgrade(upgradeTower));g.wave=1;assert(!t.canUpgrade(upgradeTower));g.wave=2;assert(t.canUpgrade(upgradeTower));upgradeTower.level=2;assert.equal(t.upgradeCost(upgradeTower),175);assert(!t.canUpgrade(upgradeTower));g.wave=4;assert(!t.canUpgrade(upgradeTower));g.wave=5;assert(t.canUpgrade(upgradeTower));upgradeTower.level=3;assert(!t.canUpgrade(upgradeTower));
 assert(t.types[3].range>t.types[1].range*2);assert(t.types[3].rate>t.types[0].rate*3);assert.equal(t.damageMultiplier('broodmother',5),1.6);assert.equal(t.damageMultiplier('tank',5),.5);assert.equal(t.damageMultiplier('wizard',7),.6);assert.equal(t.damageMultiplier('hoverbike',7),1.3);
 for(let i=0;i<10;i++){assert(t.weaponStats(i).includes('range radius'));assert(t.weaponStats(i).includes('between shots'));}
 t.seenEnemies.clear();t.start(0);g=t.g;g.wave=1;g.running=true;g.queue=['grunt'];t.tick(.1);assert(g.paused);assert(g.intro);const frozen=JSON.stringify({time:g.time,cash:g.cash,enemies:g.enemies,queue:g.queue});t.tick(10);assert.equal(JSON.stringify({time:g.time,cash:g.cash,enemies:g.enemies,queue:g.queue}),frozen);t.nextIntro();assert(!g.paused);g.paused=true;t.spawn('runner');assert(g.paused);t.nextIntro();assert(g.paused,'Introduction preserves an existing manual pause');markSeen();
@@ -98,3 +98,21 @@ art.ready=false;t.start(9);g=t.g;assert.equal(g.cash,1500);for(const anchor of [
 
 // Extra final-lane pads remain off the road, outside the base and individually usable.
 art.ready=false;t.start(9);g=t.g;const finalPads=g.buildSites.filter(p=>p.x>=500&&p.x<=810&&p.y>=140&&p.y<=400);assert(finalPads.length>=10);for(const pad of finalPads){assert(t.terrainValid(pad));g.cash=10000;g.tool=0;const before=g.towers.length;t.act(pad);assert.equal(g.towers.length,before+1);}console.log("Final shared road has "+finalPads.length+" usable build pads");
+
+// Mud acquires every aircraft class and ground units through normal targeting, then halves movement speed.
+art.ready=false;markSeen();
+for(const kind of ['grunt',...Object.keys(t.enemyCatalog).filter(id=>t.enemyCatalog[id].group==='air')]){
+ t.start(9);g=t.g;g.wave=6;g.running=true;g.queue=[];t.spawn(kind);const e=g.enemies[0];e.route=[{x:500,y:300},{x:900,y:300}];e.x=500;e.y=300;e.d=0;e.hp=e.max=10000;e.speed=0;
+ g.towers=[{x:450,y:300,type:2,level:1,cooldown:0,angle:0,spent:150}];
+ for(let i=0;i<40&&e.slow<=0;i++)t.tick(.05);
+ assert(e.hp<10000&&e.slow>0,'Mud must acquire, hit and slow '+kind);
+ e.speed=100;const before=e.d;t.tick(.1);assert(Math.abs(e.d-before-5)<1e-8,'Mud halves '+kind+' movement');
+}
+assert(t.weaponStats(2).includes('Ground + air'));
+// Every tower uses lower prices; affordability and actual cash deductions agree.
+for(let type=0;type<t.types.length;type++)for(const level of [1,2]){
+ t.start(9);g=t.g;g.wave=5;const tower={...g.buildSites[0],type,level,spent:t.types[type].cost,cooldown:0};g.towers=[tower];
+ const cost=Math.round(t.types[type].cost*(level===1?1:1.75));assert.equal(t.upgradeCost(tower),cost);
+ g.cash=cost-1;assert(!t.canUpgrade(tower));g.cash=cost;t.act(tower);assert(t.canUpgrade(tower));els.get('#upgrade').onclick();assert.equal(tower.level,level+1);assert.equal(g.cash,0);assert.equal(tower.spent,t.types[type].cost+cost);
+}
+console.log('Mud slows all aircraft classes; all ten towers use reduced upgrade prices.');
