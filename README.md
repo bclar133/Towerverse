@@ -70,3 +70,13 @@ The Tower almanac includes all ten towers, their artwork for each Mk, live damag
 Laser and Rocket firing intervals are now 1.8s and 2.1s at Mk 1, with the existing 12%/24% firing-speed upgrades at Mk 2/3. Rockets travel at 580 units/s. Tower previews and the almanac use these same live values.
 
 Armoured Aliens, Broodmothers, Skitters and Spiderlings use six-pose walking/scuttling sheets with common frame bounds. Gait follows path distance; Rollerballs rotate sideways around their centre, and Leviathan tread drums rotate with travel. The Eclipse Sovereign has rotating energy segments and independently pulsing thrusters driven by simulation time. Pauses freeze every cycle and Mud naturally slows gait/rolling. Animated enemies also preview in the enemy almanac. The existing Cyclops walk sheet and stride remain unchanged.
+
+
+## Audio
+All audio starts muted on every page load. The speaker button on the campaign, mission and archive screens opens independent sound-effects and menu-music switches and volume sliders, with Test sound and Mute all controls. No AudioContext is created until explicit opt-in. Opening settings pauses a mission and closing restores its previous pause state.
+
+`dist/audio.js` contains original layered procedural sound design for all ten weapons, five ammunition impacts, and each of the 21 main enemies plus summoned Spiderlings. Gun cracks, launcher reports, wet Mud, flame, arrows, electricity and energy sounds match the firing and impact hooks. Creature vocalisations, vehicle destruction and aircraft failures have separate profiles. Combat hooks play once per shot or lethal hit; escaped enemies do not trigger a death sound. The almanacs can audition each sound after effects are enabled. Voice limits, density attenuation and compression limit busy-wave overlap. Pausing, hiding the page and muting stop combat sounds.
+
+An original quiet, slowly changing space-ambient progression runs only on the campaign menu when music is enabled. Entering a mission or archive stops it; returning resumes it only if opted in. Enabled preferences are not persisted, so a new visit always starts silent. There are no external audio recordings, downloads or licensing dependencies.
+
+`node audio-check.cjs` verifies 37 distinct finite, non-silent cues with bounded peaks and faded edges, silent initialisation, independent buses, opt-in races, menu-only music, pause/visibility/mute behaviour, and all ten tower/22 enemy combat hooks.
